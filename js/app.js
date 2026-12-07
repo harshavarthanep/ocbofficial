@@ -945,9 +945,14 @@ function methods() {
   var m = [];
   if (F.card && !down.card) m.push({ id: "card", ic: icon("card"), t: "Pay by card", s: "Visa, Mastercard, American Express and Discover. Enter your card details securely below.",
     cta: function (t) { return "Pay " + money(t); }, secure: "Card details go straight to Stripe, our payment processor. OCB never sees or stores your card number." });
-  if (F.rzp && !down.razorpay) m.push({ id: "razorpay", ic: icon("lock"), t: F.card ? "Pay with Razorpay" : "Pay online",
-    s: (INR ? "UPI, cards, netbanking and wallets." : "Cards and more, in Razorpay's secure window.") + " Secured by Razorpay.",
-    cta: function (t) { return "Pay " + money(t); }, secure: "Payments are encrypted and processed by Razorpay" });
+  /* without Stripe, Razorpay is the card payment: same secure window, labelled for what buyers come for */
+  var cardViaRzp = F.rzp && (!F.card || down.card);
+  if (F.rzp && !down.razorpay) m.push({ id: "razorpay", ic: icon(cardViaRzp ? "card" : "lock"),
+    t: cardViaRzp ? "Pay by card" : "Pay with Razorpay",
+    s: cardViaRzp
+      ? (INR ? "Debit and credit cards, plus UPI, netbanking and wallets." : "Visa, Mastercard, American Express and more.") + " You enter your card details in Razorpay's secure payment window."
+      : (INR ? "UPI, cards, netbanking and wallets." : "Cards and more, in Razorpay's secure window.") + " Secured by Razorpay.",
+    cta: function (t) { return "Pay " + money(t); }, secure: "Card details are encrypted and processed by Razorpay. OCB never sees or stores your card number." });
   if (F.wa) m.push({ id: "whatsapp", ic: icon("wa"), wa: true, t: "Order on WhatsApp", s: "Your bag opens in WhatsApp. We confirm it and share the payment details there.",
     cta: function () { return "Send order on WhatsApp"; }, secure: "We never ask for card details in chat or email" });
   if (!m.length || ((down.card || down.razorpay) && !F.wa)) m.push({ id: "email", ic: icon("mail"), t: "Order by email", s: "Your order opens as an email to us. We reply with the payment details.",
@@ -1024,7 +1029,8 @@ function fallbackFrom(tried) {
   renderCheckout();
   var m2 = $("#coMsg"); if (m2) {
     m2.textContent = (tried === "card" ? "Card payment" : "Online payment") + " isn't responding right now. Your bag and address are safe. " +
-      (co.method === "whatsapp" || co.method === "email" ? "Send the order on " + nextName + " instead and we will share a payment link." : "Please pay with " + nextName + " instead.");
+      (co.method === "whatsapp" || co.method === "email" ? "Send the order on " + nextName + " instead and we will share a payment link."
+        : co.method === "razorpay" ? "Press pay again: your card details now go through Razorpay's secure window." : "Please pay with " + nextName + " instead.");
     m2.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" });
   }
 }

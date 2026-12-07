@@ -332,8 +332,8 @@ window.OCB_CONFIG = {
   },
 
   razorpay: {
-    keyId: "rzp_test_U91QIFeRIL5oCj",                          // starts with rzp_live_ (or rzp_test_ while testing). Never put the Key SECRET here.
-    workerUrl: "https://ocb-pay.flat-tree-6121.workers.dev/"                       // your Cloudflare Worker link, e.g. "https://ocb-pay.yourname.workers.dev"
+    keyId: "",                          // starts with rzp_live_ (or rzp_test_ while testing). Never put the Key SECRET here.
+    workerUrl: ""                       // your Cloudflare Worker link, e.g. "https://ocb-pay.yourname.workers.dev"
   },
 
   /* ---------- 8. ACCOUNTS (Firebase) --------------------------------------
